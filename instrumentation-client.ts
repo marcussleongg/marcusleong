@@ -5,7 +5,9 @@ const host = process.env.NEXT_PUBLIC_POSTHOG_HOST
 
 if (token && host) {
   posthog.init(token, {
-    api_host: host,
+    // Same-origin proxy defined in next.config.ts; ui_host keeps PostHog toolbar links working
+    api_host: "/relay",
+    ui_host: "https://us.posthog.com",
     defaults: "2025-05-24",
     capture_exceptions: true,
     debug: process.env.NODE_ENV === "development",
