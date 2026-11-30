@@ -11,9 +11,14 @@
   },
   "dependencies": {
     "@mirawision/usa-map-react": "^2.0.0",
+    "@opentelemetry/api-logs": "^0.223.0",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.301.2",
+    "@opentelemetry/resources": "^3.1.1",
+    "@opentelemetry/sdk-logs": "^3.1.1",
     "@supabase/supabase-js": "^2.56.0",
     "@vercel/analytics": "^1.5.0",
     "next": "15.5.9",
+    "posthog-js": "^1.455.4",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },

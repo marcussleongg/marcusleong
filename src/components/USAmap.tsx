@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import { USAMap, USAStateAbbreviation } from '@mirawision/usa-map-react';
+import posthog from 'posthog-js';
 import { StateData } from '@/lib/types';
+
+const posthogConfigured = Boolean(
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST
+);
 
 interface USAMapComponentProps {
   statesData: StateData[];
@@ -21,6 +26,10 @@ const USAMapComponent = ({ statesData }: USAMapComponentProps) => {
 
   const handleStateClick = (stateAbbreviation: USAStateAbbreviation) => {
     setSelectedState(stateAbbreviation);
+
+    if (posthogConfigured) {
+      posthog.capture('travel_state_selected', { state: stateAbbreviation });
+    }
   };
 
   const customStates = Object.fromEntries(

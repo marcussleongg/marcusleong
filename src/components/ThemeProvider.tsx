@@ -1,18 +1,33 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import posthog from 'posthog-js'
 
 type Theme = 'light' | 'dark'
+
+const posthogConfigured = Boolean(
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST
+)
 
 interface ThemeContextType {
   theme: Theme
   setTheme: (theme: Theme) => void
+  toggleTheme: (input: 'button' | 'keyboard_shortcut') => void
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light')
+
+  const toggleTheme = (input: 'button' | 'keyboard_shortcut') => {
+    const nextTheme = theme === 'light' ? 'dark' : 'light'
+    setTheme(nextTheme)
+
+    if (posthogConfigured) {
+      posthog.capture('theme_changed', { theme: nextTheme, input })
+    }
+  }
 
   // Get saved theme from localStorage or detect system preference
   useEffect(() => {
@@ -46,17 +61,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.shiftKey && event.key === 'L') {
         event.preventDefault()
-        setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light')
+        const nextTheme = theme === 'light' ? 'dark' : 'light'
+        setTheme(nextTheme)
+
+        if (posthogConfigured) {
+          posthog.capture('theme_changed', { theme: nextTheme, input: 'keyboard_shortcut' })
+        }
       }
     }
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [theme])
 
   // Wrap all the children of when ThemeProvider is used with ThemeContext.Provider, providing theme
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   )

@@ -1,3 +1,5 @@
+import { SeverityNumber } from '@opentelemetry/api-logs'
+import { posthogLog } from '../../instrumentation'
 import { supabase } from './supabaseClient'
 import { StateData } from './types'
 
@@ -12,5 +14,13 @@ export async function getVisitedStates(): Promise<StateData[]> {
     return [];
   }
 
-  return data || [];
+  const states = data || [];
+
+  posthogLog.emit({
+    body: 'Visited states loaded',
+    severityNumber: SeverityNumber.INFO,
+    attributes: { state_count: states.length },
+  })
+
+  return states;
 }

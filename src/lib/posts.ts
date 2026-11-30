@@ -1,3 +1,5 @@
+import { SeverityNumber } from '@opentelemetry/api-logs'
+import { posthogLog } from '../../instrumentation'
 import { supabase } from './supabaseClient'
 import type { Post } from './types'
 
@@ -17,7 +19,15 @@ export async function getPosts(): Promise<Post[]> {
     throw new Error('Failed to fetch posts')
   }
 
-  return data || []
+  const posts = data || []
+
+  posthogLog.emit({
+    body: 'Published blog posts loaded',
+    severityNumber: SeverityNumber.INFO,
+    attributes: { post_count: posts.length },
+  })
+
+  return posts
 }
 
 /**
