@@ -3,11 +3,7 @@
 import { useTheme } from './ThemeProvider'
 
 export default function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
-
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light')
-  }
+  const { theme, toggleTheme } = useTheme()
 
   const getIcon = () => {
     return theme === 'light' ? '☀️' : '🌙'
@@ -21,7 +17,7 @@ export default function ThemeToggle() {
       </div>
       
       <button
-        onClick={toggleTheme}
+        onClick={() => toggleTheme('button')}
         className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:cursor-pointer"
       >
         <span className="text-lg">{getIcon()}</span>
